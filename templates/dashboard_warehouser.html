@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Inventory Manager{% endblock %}
+
+{% block content %}
+    <h2>Warehouse Dashboard</h2>
+    
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_products }}</div>
+            <div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_inventory }}</div>
+            <div class="stat-label">Inventory Items</div>
+        </div>
+    </div>
+    
+    <!-- Recent Logs -->
+    <h3>Your Recent Activity</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Action</th>
+                    <th>Quantity</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                    <tr>
+                        <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>{{ log.product.name }}</td>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.quantity }}</td>
+                        <td>{{ log.reason[:50] }}{% if log.reason|length > 50 %}...{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Low Stock Items -->
+    <h3>Low Stock Items</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Threshold</th>
+                    <th>Deficit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in low_stock %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.product.category }}</td>
+                        <td style="color: red;">{{ item.quantity }}</td>
+                        <td>{{ item.threshold }}</td>
+                        <td>{{ item.threshold - item.quantity }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

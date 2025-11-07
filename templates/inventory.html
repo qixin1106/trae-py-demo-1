@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - Inventory Manager{% endblock %}
+
+{% block content %}
+    <h2>Inventory Management</h2>
+    
+    <!-- Filter -->
+    <div class="search-container">
+        <form method="GET">
+            <select name="product_id">
+                <option value="">All Products</option>
+                {% for product in products %}
+                    <option value="{{ product.id }}" {% if product.id == selected_product_id %}selected{% endif %}>{{ product.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="page" value="{{ page }}" hidden>
+            <input type="number" name="limit" value="{{ limit }}" hidden>
+            <input type="submit" value="Filter" class="btn btn-primary">
+        </form>
+    </div>
+    
+    <!-- Inventory Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Threshold</th>
+                    <th>Last Updated</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory_list %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.product.category }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.threshold }}</td>
+                        <td>{{ item.last_updated.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            {% if item.quantity < item.threshold %}
+                                <span style="color: red; font-weight: bold;">Low Stock</span>
+                            {% else %}
+                                <span style="color: green; font-weight: bold;">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="?page={{ page-1 }}&limit={{ limit }}{% if selected_product_id %}&product_id={{ selected_product_id }}{% endif %}">Previous</a>
+        {% endif %}
+        
+        {% for p in range(1, total_pages + 1) %}
+            <a href="?page={{ p }}&limit={{ limit }}{% if selected_product_id %}&product_id={{ selected_product_id }}{% endif %}" {% if p == page %}class="active"{% endif %}>{{ p }}</a>
+        {% endfor %}
+        
+        {% if page < total_pages %}
+            <a href="?page={{ page+1 }}&limit={{ limit }}{% if selected_product_id %}&product_id={{ selected_product_id }}{% endif %}">Next</a>
+        {% endif %}
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <p>Showing {{ (page-1)*limit + 1 }} to {{ min(page*limit, total) }} of {{ total }} inventory items</p>
+    </div>
+{% endblock %}

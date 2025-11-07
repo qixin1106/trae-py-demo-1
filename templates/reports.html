@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Inventory Manager{% endblock %}
+
+{% block content %}
+    <h2>Inventory Reports</h2>
+    
+    <!-- Export Buttons -->
+    <div style="margin-bottom: 20px;">
+        <a href="/api/reports/export/csv" class="btn btn-primary">Export CSV</a>
+        <a href="/api/reports/export/json" class="btn btn-primary">Export JSON</a>
+    </div>
+    
+    <!-- Inventory Summary -->
+    <h3>Inventory Summary by Category</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Products</th>
+                    <th>Total Items</th>
+                    <th>Average Price</th>
+                    <th>Total Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in summary %}
+                    <tr>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.product_count }}</td>
+                        <td>{{ item.total_items }}</td>
+                        <td>${{ "%.2f"|format(item.avg_price) }}</td>
+                        <td>${{ "%.2f"|format(item.total_value) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Low Stock Report -->
+    <h3>Low Stock Items</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Threshold</th>
+                    <th>Deficit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in low_stock %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.product.category }}</td>
+                        <td style="color: red;">{{ item.quantity }}</td>
+                        <td>{{ item.threshold }}</td>
+                        <td>{{ item.threshold - item.quantity }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
